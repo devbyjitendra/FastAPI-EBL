@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EBL Checkout</title>
+  <style>
+    :root {
+      --maroon: #5A1A24;
+      --cream: #F4EDE2;
+      --sand: #D9C3A0;
+      --ink: #2A181B;
+      --muted: #6B575A;
+      --white: #FFFFFF;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.5;
+    }
+    .header {
+      background: var(--maroon);
+      color: var(--cream);
+      padding: 16px 20px;
+      text-align: center;
+      border-bottom: 3px solid var(--sand);
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .header p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--sand);
+    }
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--sand);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: var(--maroon);
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .notice {
+      background: #FFF6E5;
+      border: 1px solid #D99B26;
+      color: #6E4700;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .item {
+      display: flex;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #EFE6D8;
+    }
+    .item:last-child { border-bottom: none; }
+    .item img {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--sand);
+      background: var(--cream);
+    }
+    .item-info { flex: 1; }
+    .item-name { font-weight: bold; font-size: 14px; }
+    .item-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .item-price { font-weight: bold; font-size: 14px; color: var(--maroon); white-space: nowrap; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin: 6px 0;
+    }
+    .row.total {
+      border-top: 1px solid var(--sand);
+      padding-top: 10px;
+      margin-top: 10px;
+      font-size: 17px;
+      font-weight: bold;
+      color: var(--maroon);
+    }
+    .vat-note { font-size: 11px; color: var(--muted); text-align: right; }
+    .btn-link {
+      background: none;
+      border: 1px solid var(--maroon);
+      color: var(--maroon);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-primary {
+      width: 100%;
+      background: var(--maroon);
+      color: var(--cream);
+      border: none;
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-primary:hover { opacity: 0.94; }
+    .details-grid { font-size: 13px; color: var(--ink); }
+    .details-grid div { margin-bottom: 4px; }
+    .edit-form { display: none; margin-top: 10px; }
+    .edit-form.open { display: block; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+    .field input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--sand);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .empty-msg { text-align: center; padding: 20px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>EBL</h1>
+    <p>Handcrafted UAE Camel Leather &middot; Secure Checkout</p>
+  </div>
+
+  <div class="container">
+    {% if notices %}
+    <div class="notice">
+      <strong>Order updated:</strong>
+      <ul style="margin:6px 0 0 18px;padding:0;">
+        {% for n in notices %}
+        <li>{{ n }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-title">Your Items</div>
+      {% if items %}
+        {% for item in items %}
+        <div class="item">
+          {% if item.image %}
+          <img src="{{ item.image }}" alt="{{ item.name }}" />
+          {% endif %}
+          <div class="item-info">
+            <div class="item-name">{{ item.name }}</div>
+            <div class="item-meta">
+              {% if item.colour %}Colour: {{ item.colour }}{% endif %}
+              {% if item.size %} &middot; Size: {{ item.size }}{% endif %}
+              &middot; Qty: {{ item.qty }}
+            </div>
+          </div>
+          <div class="item-price">AED {{ "%.2f"|format(item.line_total) }}</div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-msg">
+          All items in this session are currently out of stock.
+          <br /><br />
+          <a href="https://wa.me/{{ wa_business_number }}" style="color:#5A1A24;font-weight:bold;">Message us on WhatsApp</a>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if items %}
+    <div class="card">
+      <div class="card-title">Order Summary</div>
+      <div class="row"><span>Subtotal</span><span>AED {{ "%.2f"|format(quote.subtotal) }}</span></div>
+      {% if quote.discount and quote.discount > 0 %}
+      <div class="row"><span>Discount</span><span>- AED {{ "%.2f"|format(quote.discount) }}</span></div>
+      {% endif %}
+      <div class="row"><span>Delivery ({{ customer.city or customer.country }})</span><span>AED {{ "%.2f"|format(quote.delivery_fee) }}</span></div>
+      <div class="row total"><span>Total</span><span>AED {{ "%.2f"|format(quote.total) }}</span></div>
+      <div class="vat-note">Includes 5% UAE VAT (AED {{ "%.2f"|format(quote.vat_amount) }})</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Delivery Details</span>
+        <button type="button" class="btn-link" onclick="toggleEdit()">Edit details</button>
+      </div>
+      <div id="details-readonly" class="details-grid">
+        <div><strong>{{ customer.name }}</strong></div>
+        <div>{{ customer.phone }}</div>
+        {% if customer.email %}<div>{{ customer.email }}</div>{% endif %}
+        <div>{{ customer.address }}{% if customer.area %}, {{ customer.area }}{% endif %}</div>
+        <div>{{ customer.city }}, {{ customer.country or 'AE' }}</div>
+        {% if customer.landmark %}<div>Landmark: {{ customer.landmark }}</div>{% endif %}
+        {% if customer.gift_message %}<div>Gift message: {{ customer.gift_message }}</div>{% endif %}
+      </div>
+
+      <form id="details-form" class="edit-form" method="post" action="/checkout/{{ token }}/details">
+        <div class="field"><label>Full Name</label><input name="name" value="{{ customer.name or '' }}" required /></div>
+        <div class="field"><label>Phone</label><input name="phone" value="{{ customer.phone or '' }}" required /></div>
+        <div class="field"><label>Email (optional)</label><input name="email" type="email" value="{{ customer.email or '' }}" /></div>
+        <div class="field"><label>Address</label><input name="address" value="{{ customer.address or '' }}" required /></div>
+        <div class="field"><label>Area (optional)</label><input name="area" value="{{ customer.area or '' }}" /></div>
+        <div class="field"><label>City / Emirate</label><input name="city" value="{{ customer.city or '' }}" required /></div>
+        <div class="field"><label>Country</label><input name="country" value="{{ customer.country or 'AE' }}" required /></div>
+        <div class="field"><label>Landmark (optional)</label><input name="landmark" value="{{ customer.landmark or '' }}" /></div>
+        <button type="submit" class="btn-primary" style="background:#D9C3A0;color:#2A181B;">Save Details</button>
+      </form>
+    </div>
+
+    <form method="post" action="/checkout/{{ token }}/pay">
+      <button type="submit" class="btn-primary">
+        {% if payment_mode == 'demo' %}Pay now (demo){% else %}Pay now{% endif %} &middot; AED {{ "%.2f"|format(quote.total) }}
+      </button>
+    </form>
+    {% endif %}
+  </div>
+
+  <script>
+    function toggleEdit() {
+      var form = document.getElementById('details-form');
+      form.classList.toggle('open');
+    }
+  </script>
+</body>
+</html>

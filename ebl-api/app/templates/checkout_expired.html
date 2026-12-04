@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EBL Checkout Link Unavailable</title>
+  <style>
+    body {
+      margin: 0;
+      background: #F4EDE2;
+      color: #2A181B;
+      font-family: Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .box {
+      max-width: 440px;
+      background: #FFFFFF;
+      border: 1px solid #D9C3A0;
+      border-radius: 12px;
+      padding: 28px 22px;
+      text-align: center;
+    }
+    h1 { color: #5A1A24; font-size: 20px; margin-top: 0; }
+    p { font-size: 14px; color: #6B575A; line-height: 1.6; }
+    .btn {
+      display: inline-block;
+      margin-top: 14px;
+      background: #5A1A24;
+      color: #F4EDE2;
+      text-decoration: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>{{ title or "This checkout link is no longer active" }}</h1>
+    <p>{{ message or "This link has expired or has already been used. Message us on WhatsApp and we will prepare a fresh checkout link for you right away." }}</p>
+    <a class="btn" href="https://wa.me/{{ wa_business_number }}">Chat with EBL on WhatsApp</a>
+  </div>
+</body>
+</html>
