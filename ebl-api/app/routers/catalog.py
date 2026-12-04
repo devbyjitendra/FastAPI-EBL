@@ -454,6 +454,10 @@ async def search_products(
         default=False,
         description="Include out-of-stock variants/products",
     ),
+    include_variants: bool = Query(
+        default=False,
+        description="Include full variants list on each product",
+    ),
     sort: str = Query(
         default="best_match",
         pattern="^(best_match|price_asc|price_desc|newest)$",
@@ -533,6 +537,29 @@ async def search_products(
             {str(v.get("size") or "").strip() for v in mvars if v.get("size")}
         )
         default_vid = int(mvars[0]["variation_id"]) if mvars else None
+        variant_list = (
+            [
+                ProductVariantOut(
+                    variation_id=int(v["variation_id"]),
+                    size=v.get("size"),
+                    colour=v.get("colour"),
+                    price=round(float(v.get("selling_price_aed") or 0.0), 2),
+                    in_stock=int(v.get("qty_available") or 0) > 0,
+                    qty_available=int(v.get("qty_available") or 0),
+                    image=v.get("home_image") or p.get("home_image"),
+                    images=ProductImagesOut(
+                        home=v.get("home_image") or p.get("home_image"),
+                        side=v.get("side_image"),
+                        top=v.get("top_image"),
+                        closeup=v.get("closeup_image"),
+                        back=v.get("back_image"),
+                    ),
+                )
+                for v in mvars
+            ]
+            if include_variants
+            else None
+        )
         items.append(
             ProductSearchItem(
                 style_code=p["style_code"],
@@ -547,6 +574,7 @@ async def search_products(
                 sizes_in_stock=sizes_list,
                 default_variation_id=default_vid,
                 match_score=score if q_terms else None,
+                variants=variant_list,
             )
         )
 

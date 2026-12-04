@@ -14,26 +14,6 @@ class OptionsResponse(BaseModel):
     skip: bool
 
 
-class ProductSearchItem(BaseModel):
-    style_code: str
-    product_name: str
-    collection: str | None = None
-    category: str | None = None
-    selling_points: str | None = None
-    price: float
-    image: str | None = None
-    product_url: str | None = None
-    colours: list[str]
-    sizes_in_stock: list[str]
-    default_variation_id: int | None = None
-    match_score: float | None = None
-
-
-class ProductSearchResponse(BaseModel):
-    count: int
-    products: list[ProductSearchItem]
-
-
 class ProductImagesOut(BaseModel):
     home: str | None = None
     side: str | None = None
@@ -51,6 +31,27 @@ class ProductVariantOut(BaseModel):
     qty_available: int
     image: str | None = None
     images: ProductImagesOut | None = None
+
+
+class ProductSearchItem(BaseModel):
+    style_code: str
+    product_name: str
+    collection: str | None = None
+    category: str | None = None
+    selling_points: str | None = None
+    price: float
+    image: str | None = None
+    product_url: str | None = None
+    colours: list[str]
+    sizes_in_stock: list[str]
+    default_variation_id: int | None = None
+    match_score: float | None = None
+    variants: list[ProductVariantOut] | None = None
+
+
+class ProductSearchResponse(BaseModel):
+    count: int
+    products: list[ProductSearchItem]
 
 
 class ProductPackageOut(BaseModel):
