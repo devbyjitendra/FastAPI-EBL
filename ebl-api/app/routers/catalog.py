@@ -128,6 +128,8 @@ async def _get_colour_families(db: Database) -> dict[str, set[str]]:
 async def _load_active_catalog(
     db: Database,
     store: StoreAdapter,
+    *,
+    include_out_of_stock: bool = False,
 ) -> tuple[list[dict[str, Any]], dict[str, list[dict[str, Any]]], dict[int, int]]:
     products = await db.fetch_all(
         """
@@ -154,7 +156,7 @@ async def _load_active_catalog(
     for v in variants:
         vid = int(v["variation_id"])
         qty = stock_map.get(vid, 0)
-        if qty <= 0:
+        if not include_out_of_stock and qty <= 0:
             continue
         v["qty_available"] = qty
         variants_by_style.setdefault(v["style_code"], []).append(v)
@@ -300,7 +302,9 @@ async def get_catalog_options(
             skip=len(opts) <= 1,
         )
 
-    products, variants_by_style, _ = await _load_active_catalog(db, store)
+    products, variants_by_style, _ = await _load_active_catalog(
+        db, store, include_out_of_stock=include_out_of_stock
+    )
     filtered, colour_families = await _filter_products(
         db,
         products,
@@ -446,6 +450,10 @@ async def search_products(
     min_price: float | None = None,
     max_price: float | None = None,
     is_gift: bool | None = None,
+    include_out_of_stock: bool = Query(
+        default=False,
+        description="Include out-of-stock variants/products",
+    ),
     sort: str = Query(
         default="best_match",
         pattern="^(best_match|price_asc|price_desc|newest)$",
@@ -455,7 +463,9 @@ async def search_products(
     db: Database = Depends(get_db),
     store: StoreAdapter = Depends(get_store),
 ) -> ProductSearchResponse:
-    products, variants_by_style, _ = await _load_active_catalog(db, store)
+    products, variants_by_style, _ = await _load_active_catalog(
+        db, store, include_out_of_stock=include_out_of_stock
+    )
     filtered, _ = await _filter_products(
         db,
         products,
@@ -825,7 +835,9 @@ async def get_related_products(
     if not related_codes:
         return ProductSearchResponse(count=0, products=[])
 
-    products, variants_by_style, _ = await _load_active_catalog(db, store)
+    products, variants_by_style, _ = await _load_active_catalog(
+        db, store, include_out_of_stock=include_out_of_stock
+    )
     rel_prods = [p for p in products if p["style_code"] in related_codes]
     filtered, _ = await _filter_products(
         db, rel_prods, variants_by_style, colour=colour
@@ -875,7 +887,9 @@ async def get_alternative_products(
     if not prod:
         raise NotFoundError(f"Product '{style_code}' not found.")
 
-    products, variants_by_style, _ = await _load_active_catalog(db, store)
+    products, variants_by_style, _ = await _load_active_catalog(
+        db, store, include_out_of_stock=include_out_of_stock
+    )
     alt_codes = [
         c.strip()
         for c in str(prod.get("alternative_products") or "").replace(";", ",").split(",")
